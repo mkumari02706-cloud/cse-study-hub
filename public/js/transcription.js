@@ -389,7 +389,7 @@
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
-        if (!line || line === 'WEBVTT' || /^\d+$/.test(line) || /^NOTE\b/.test(line)) continue;
+        if (!line || line === 'WEBVTT' || /^\d+$/.test(line) || /^(?:NOTE\b|Kind:|Language:|STYLE\b)/i.test(line)) continue;
 
         const tcMatch = line.match(timecodeRegex);
         if (tcMatch) {
@@ -506,143 +506,118 @@
   async function fetchTranscriptFromBrowser(videoId, requestedLang = 'en') {
     if (!videoId) return { success: false, error: 'No video ID provided' };
 
-    const corsProxies = [
-      url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-      url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-      url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
-    ];
+    const fetchViaInvidiousInstance = async (base) => {
+      const capRes = await fetch(`${base}/api/v1/captions/${encodeURIComponent(videoId)}`, {
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!capRes.ok) throw new Error('Captions list failed');
+      const contentType = capRes.headers.get('content-type') || '';
+      if (!contentType.includes('json')) throw new Error('Non-JSON response');
 
-    async function fetchWithProxies(targetUrl, timeoutMs = 4500) {
-      for (const proxyFn of corsProxies) {
-        try {
-          const pUrl = proxyFn(targetUrl);
-          const res = await fetch(pUrl, { signal: AbortSignal.timeout(timeoutMs) });
-          if (!res.ok) continue;
-          const text = await res.text();
-          if (!text || text.includes('A valid API key is required') || text.includes('Error:')) continue;
-          if (text.startsWith('{"contents":')) {
-            try {
-              const parsed = JSON.parse(text);
-              if (parsed.contents) return parsed.contents;
-            } catch (_) {}
-          }
-          return text;
-        } catch (_) {}
-      }
-      return null;
-    }
+      const data = await capRes.json();
+      const captions = Array.isArray(data.captions) ? data.captions : [];
+      if (captions.length === 0) throw new Error('No captions');
 
-    // Method 1: TimedText direct track queries
-    try {
-      const candidateLangs = [requestedLang, 'en', 'hi'].filter((v, i, a) => v && a.indexOf(v) === i);
-      for (const lang of candidateLangs) {
-        for (const fmt of ['vtt', 'srv3']) {
-          const directUrl = `https://www.youtube.com/api/timedtext?v=${videoId}&lang=${lang}&fmt=${fmt}`;
-          const subContent = await fetchWithProxies(directUrl, 3500);
-          if (subContent) {
-            const parsed = parseBrowserSubtitleTrack(subContent, lang);
-            if (parsed && parsed.wordCount > 10) {
-              return {
-                success: true,
-                ...parsed,
-                language: lang,
-                source: 'YouTube Direct Captions'
-              };
-            }
-          }
-        }
-      }
-    } catch (_) {}
+      const chosen =
+        captions.find(c => c.languageCode === requestedLang) ||
+        captions.find(c => c.languageCode && c.languageCode.startsWith(requestedLang)) ||
+        captions.find(c => c.languageCode === 'en' || c.languageCode?.startsWith('en')) ||
+        captions.find(c => c.languageCode === 'hi' || c.languageCode?.startsWith('hi')) ||
+        captions[0];
 
-    // Method 2: Public Piped & Invidious APIs
-    const pipedInstances = [
-      'https://pipedapi.kavin.rocks',
-      'https://pipedapi.adminforge.de',
-      'https://api.piped.private.coffee'
-    ];
-    for (const base of pipedInstances) {
+      if (!chosen || !chosen.url) throw new Error('No track URL');
+      const fullUrl = chosen.url.startsWith('http') ? chosen.url : `${base}${chosen.url}`;
+      const subRes = await fetch(fullUrl, { signal: AbortSignal.timeout(5000) });
+      if (!subRes.ok) throw new Error('Track download failed');
+
+      const raw = await subRes.text();
+      const parsed = parseBrowserSubtitleTrack(raw, chosen.languageCode || requestedLang);
+      if (!parsed || parsed.wordCount <= 5) throw new Error('Empty captions');
+
+      return {
+        success: true,
+        ...parsed,
+        language: chosen.languageCode || requestedLang,
+        source: `Invidious API (${new URL(base).hostname})`
+      };
+    };
+
+    const tryInvidiousMirrors = async () => {
+      let instances = [];
       try {
-        const streamRes = await fetch(`${base}/streams/${videoId}`, { signal: AbortSignal.timeout(4000) });
-        if (!streamRes.ok) continue;
-        const data = await streamRes.json();
-        const subtitles = data.subtitles || [];
-        if (!Array.isArray(subtitles) || subtitles.length === 0) continue;
-
-        const chosen = subtitles.find(s => s.code === requestedLang) ||
-                       subtitles.find(s => s.code && s.code.startsWith(requestedLang)) ||
-                       subtitles.find(s => s.code === 'en' || s.code?.startsWith('en')) ||
-                       subtitles[0];
-
-        if (chosen && chosen.url) {
-          let raw = null;
-          try {
-            const subRes = await fetch(chosen.url, { signal: AbortSignal.timeout(4000) });
-            if (subRes.ok) raw = await subRes.text();
-          } catch (_) {
-            raw = await fetchWithProxies(chosen.url, 4000);
-          }
-          if (raw) {
-            const parsed = parseBrowserSubtitleTrack(raw, chosen.code || requestedLang);
-            if (parsed && parsed.wordCount > 10) {
-              return {
-                success: true,
-                ...parsed,
-                title: data.title || null,
-                language: chosen.code || requestedLang,
-                source: `Piped API (${new URL(base).hostname})`
-              };
-            }
+        const listRes = await fetch('https://api.invidious.io/instances.json', {
+          signal: AbortSignal.timeout(3500)
+        });
+        if (listRes.ok) {
+          const data = await listRes.json();
+          if (Array.isArray(data)) {
+            instances = data
+              .map(entry => (Array.isArray(entry) ? entry[1] : null))
+              .filter(info => info && info.api === true && info.type === 'https' && typeof info.uri === 'string' && info.uri.startsWith('https://'))
+              .map(info => info.uri.replace(/\/+$/, ''))
+              .slice(0, 5);
           }
         }
       } catch (_) {}
-    }
 
-    // Method 3: Scrape captionTracks from YouTube watch page
-    try {
-      const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
-      const html = await fetchWithProxies(watchUrl, 5000);
-      if (html && html.includes('captionTracks')) {
-        let title = null;
-        const titleMatch = html.match(/<title>(.*?)(?: - YouTube)?<\/title>/i) ||
-                           html.match(/"videoDetails":\{.*?"title":"([^"]+)"/);
-        if (titleMatch) {
-          title = decodeHtml(titleMatch[1]).replace(/\s*-\s*YouTube$/i, '').trim();
-        }
-
-        const tracksMatch = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
-        if (tracksMatch) {
-          let tracks = [];
-          try { tracks = JSON.parse(tracksMatch[1]); } catch (_) {}
-          if (Array.isArray(tracks) && tracks.length > 0) {
-            const chosen = tracks.find(t => t.languageCode === requestedLang) ||
-                           tracks.find(t => t.languageCode && t.languageCode.startsWith(requestedLang)) ||
-                           tracks.find(t => t.languageCode === 'en' || t.languageCode?.startsWith('en')) ||
-                           tracks[0];
-            if (chosen && chosen.baseUrl) {
-              const subContent = await fetchWithProxies(`${chosen.baseUrl}&fmt=vtt`, 4500) ||
-                                 await fetchWithProxies(chosen.baseUrl, 4500);
-              if (subContent) {
-                const parsed = parseBrowserSubtitleTrack(subContent, chosen.languageCode || requestedLang);
-                if (parsed && parsed.wordCount > 10) {
-                  return {
-                    success: true,
-                    ...parsed,
-                    title,
-                    language: chosen.languageCode || requestedLang,
-                    source: 'YouTube Watch Page'
-                  };
-                }
-              }
-            }
-          }
-        }
-      }
-    } catch (_) {}
-
-    return {
-      success: false,
-      error: 'Could not fetch captions from YouTube timedtext, mirrors, or watch page proxy.'
+      if (instances.length === 0) throw new Error('No live Invidious API instances found');
+      return await Promise.any(instances.map(base => fetchViaInvidiousInstance(base)));
     };
+
+    const tryWatchPageProxy = async () => {
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      const proxyRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(watchUrl)}`, {
+        signal: AbortSignal.timeout(5500)
+      });
+      if (!proxyRes.ok) throw new Error('Proxy failed');
+      const html = await proxyRes.text();
+      if (!html || !html.includes('captionTracks')) throw new Error('No captionTracks in page');
+
+      let title = null;
+      const titleMatch = html.match(/<title>(.*?)(?: - YouTube)?<\/title>/i) ||
+                         html.match(/"videoDetails":\{.*?"title":"([^"]+)"/);
+      if (titleMatch) {
+        title = decodeHtml(titleMatch[1]).replace(/\s*-\s*YouTube$/i, '').trim();
+      }
+
+      const tracksMatch = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
+      if (!tracksMatch) throw new Error('Failed to parse captionTracks');
+      const tracks = JSON.parse(tracksMatch[1]);
+      if (!Array.isArray(tracks) || tracks.length === 0) throw new Error('Empty captionTracks');
+
+      const chosen =
+        tracks.find(t => t.languageCode === requestedLang) ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith(requestedLang)) ||
+        tracks.find(t => t.languageCode === 'en' || t.languageCode?.startsWith('en')) ||
+        tracks.find(t => t.languageCode === 'hi' || t.languageCode?.startsWith('hi')) ||
+        tracks[0];
+
+      if (!chosen || !chosen.baseUrl) throw new Error('No track baseUrl');
+      const subRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(`${chosen.baseUrl}&fmt=vtt`)}`, {
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!subRes.ok) throw new Error('Track proxy failed');
+      const subContent = await subRes.text();
+      const parsed = parseBrowserSubtitleTrack(subContent, chosen.languageCode || requestedLang);
+      if (!parsed || parsed.wordCount <= 5) throw new Error('Empty parsed captions');
+
+      return {
+        success: true,
+        ...parsed,
+        title,
+        language: chosen.languageCode || requestedLang,
+        source: 'YouTube Watch Page Proxy'
+      };
+    };
+
+    try {
+      return await Promise.any([tryInvidiousMirrors(), tryWatchPageProxy()]);
+    } catch (_) {
+      return {
+        success: false,
+        error: 'Could not fetch captions from live Invidious mirrors or browser proxy.'
+      };
+    }
   }
 
   // --- 1. YouTube Transcription ---
@@ -671,7 +646,16 @@
         currentTranscriptData = data;
         const transcriptText = data.fullText || data.timestampedText;
         displayTranscript(transcriptText, data.wordCount);
-        showStatus(`✅ Transcript retrieved automatically (${data.wordCount} words${data.isAutoGenerated ? ' [Auto-Generated Captions]' : ''})! Generating Complete Academic Study Pack with AI...`, 'info');
+        const sourceLabel = data.source === 'gemini_youtube'
+          ? ' [Gemini AI Transcript]'
+          : data.source === 'invidious'
+            ? ' [Caption Mirror]'
+            : data.source === 'supadata'
+              ? ' [Transcript API]'
+              : data.isAutoGenerated
+                ? ' [Auto-Generated Captions]'
+                : '';
+        showStatus(`✅ Transcript retrieved automatically (${data.wordCount} words${sourceLabel})! Generating Complete Academic Study Pack with AI...`, 'info');
         await generateCompleteStudyPack(transcriptText);
         return;
       }
@@ -679,7 +663,7 @@
       // Step B: Client-side browser caption fallback if backend is rate-limited or blocked
       const videoId = extractVideoId(url);
       if (videoId) {
-        showStatus('⏳ Server caption extraction restricted. Attempting client-side browser caption retrieval...', 'info');
+        showStatus('⏳ Direct server fetch restricted. Checking live caption mirrors from your browser...', 'info');
         const browserResult = await fetchTranscriptFromBrowser(videoId, lang);
 
         if (browserResult && browserResult.success) {
@@ -691,6 +675,19 @@
           };
           const transcriptText = browserResult.fullText || browserResult.timestampedText;
           displayTranscript(transcriptText, browserResult.wordCount);
+          // Cache browser-fetched transcript on server so subsequent requests hit cache immediately
+          fetch('/api/cache-transcript', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              videoId,
+              fullText: browserResult.fullText,
+              timestampedText: browserResult.timestampedText,
+              metadata: browserResult.title ? { title: browserResult.title, videoUrl: url } : undefined,
+              language: browserResult.language || lang,
+              rawItems: browserResult.rawItems || []
+            })
+          }).catch(() => {});
           showStatus(`✅ Transcript retrieved automatically via browser ${browserResult.source} (${browserResult.wordCount} words)! Generating Complete Academic Study Pack...`, 'info');
           await generateCompleteStudyPack(transcriptText);
           return;

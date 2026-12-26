@@ -21,3 +21,5 @@ services:
         value: gpt-4o-mini
       - key: YOUTUBE_API_KEY
         sync: false
+      - key: SUPADATA_API_KEY
+        sync: false
