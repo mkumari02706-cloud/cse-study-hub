@@ -19,7 +19,7 @@
       </h2>
 
       <% if (searchResults && searchResults.length > 0) { %>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+        <div class="responsive-card-grid-sm" style="gap: 16px;">
           <% searchResults.forEach(lec => { %>
             <div class="card">
               <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
@@ -50,12 +50,12 @@
           <ul class="topic-list">
             <% matchingTopics.forEach(item => { %>
               <li class="topic-item">
-                <div>
+                <div style="min-width: 0; flex: 1;">
                   <span class="unit-number-badge" style="font-size: 0.72rem; margin-right: 8px;"><%= item.subject.name %></span>
                   <strong><%= item.topic %></strong>
                   <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 8px;">(Unit <%= item.unit.number %>: <%= item.unit.title %>)</span>
                 </div>
-                <a href="/add-lecture?subject=<%= item.subject.id %>&unit=<%= item.unit.number %>&topic=<%= encodeURIComponent(item.topic) %>" class="btn btn-primary btn-sm">
+                <a href="/add-lecture?subject=<%= item.subject.id %>&unit=<%= item.unit.number %>&topic=<%= encodeURIComponent(item.topic) %>" class="btn btn-primary btn-sm" style="white-space: nowrap;">
                   + Add Lecture
                 </a>
               </li>

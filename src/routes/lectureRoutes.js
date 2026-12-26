@@ -7,6 +7,7 @@ const { subjects, getAllSubjects, getSubjectById, ROOT_DIR } = require('../confi
 const youtubeService = require('../services/youtubeService');
 const aiService = require('../services/aiService');
 const fileService = require('../services/fileService');
+const savedLectureService = require('../services/savedLectureService');
 const progressService = require('../services/progressService');
 
 const upload = multer({
@@ -194,15 +195,15 @@ router.post('/api/save-lecture', async (req, res) => {
       markTopicComplete
     } = req.body;
 
-    if (!subjectId || !topicTitle) {
+    if (!subjectId || (!topicTitle && !lectureTitle)) {
       return res.status(400).json({ success: false, error: 'Subject and Topic are required.' });
     }
 
-    const savedLecture = await fileService.saveStudyPack({
+    const { savedLecture, libraryLecture, isDuplicateUpdated } = await savedLectureService.upsertFromAddLecture({
       subjectId,
       unitNumber: parseInt(unitNumber, 10) || 1,
       unitTitle,
-      topicTitle,
+      topicTitle: topicTitle || lectureTitle,
       lectureTitle: lectureTitle || topicTitle,
       videoUrl,
       videoId,
@@ -226,7 +227,12 @@ router.post('/api/save-lecture', async (req, res) => {
       progressService.toggleTopic(subjectId, topicTitle);
     }
 
-    res.json({ success: true, lecture: savedLecture });
+    res.json({
+      success: true,
+      lecture: libraryLecture || savedLecture,
+      savedLecture,
+      isDuplicateUpdated
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

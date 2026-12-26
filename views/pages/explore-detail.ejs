@@ -8,11 +8,11 @@
     <!-- Header Banner -->
     <div class="card" style="margin-bottom: 24px; border-top: 5px solid <%= track.color %>;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; gap: 16px; align-items: center;">
-          <div class="subject-icon-box" style="width: 56px; height: 56px; font-size: 2rem; background: <%= track.gradient %>;">
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; min-width: 0; flex: 1;">
+          <div class="subject-icon-box" style="width: 56px; height: 56px; font-size: 2rem; background: <%= track.gradient %>; flex-shrink: 0;">
             <%= track.icon %>
           </div>
-          <div>
+          <div style="min-width: 0; flex: 1;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
               <span class="core-badge" style="background: <%= track.color %>20; color: <%= track.color %>;"><%= track.badge %></span>
               <span style="font-size: 0.85rem; color: var(--text-muted);">⏳ <%= track.duration %> Structured Curriculum</span>
@@ -76,7 +76,7 @@
           </a>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;">
+        <div class="responsive-card-grid-fill">
           <% transcripts.forEach(t => { %>
             <div style="padding: 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between;">
               <div>
@@ -151,7 +151,7 @@
                   </div>
                 </div>
 
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <div class="milestone-item-actions">
                   <% if (hasTrans && primaryTrans) { %>
                     <a href="/transcription/<%= primaryTrans._id %>" class="btn btn-primary btn-sm" title="Open Complete 15-Section Academic Study Pack for this milestone" style="padding: 5px 10px; font-size: 0.78rem; white-space: nowrap; font-weight: 700;">
                       📖 Open Academic Pack

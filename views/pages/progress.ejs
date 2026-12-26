@@ -101,7 +101,7 @@
               </div>
 
               <% if (item.pendingTopics.length > 0) { %>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px;">
+                <div class="responsive-card-grid-sm" style="gap: 8px;">
                   <% item.pendingTopics.slice(0, 8).forEach(pt => { %>
                     <div class="topic-item" style="background: var(--bg-primary); padding: 8px 12px;">
                       <label class="topic-checkbox-label" style="font-size: 0.85rem;">

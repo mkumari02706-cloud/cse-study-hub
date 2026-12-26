@@ -40,11 +40,11 @@
     <% if (lecture.videoId) { %>
       <div class="card" style="margin-bottom: 24px; padding: 16px;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <span style="font-size: 1.5rem;">▶️</span>
-            <div>
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
+            <span style="font-size: 1.5rem; flex-shrink: 0;">▶️</span>
+            <div style="min-width: 0;">
               <strong style="font-size: 0.95rem;">Referenced Video Lecture</strong>
-              <div style="font-size: 0.82rem; color: var(--text-muted);"><%= lecture.videoUrl %></div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); overflow-wrap: anywhere;"><%= lecture.videoUrl %></div>
             </div>
           </div>
           <a href="<%= lecture.videoUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">

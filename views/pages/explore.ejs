@@ -32,7 +32,7 @@
     </div>
 
     <!-- 8 Domain Tracks Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+    <div class="responsive-card-grid">
       <% tracks.forEach(track => { %>
         <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid <%= track.color %>; transition: transform 0.2s ease, box-shadow 0.2s ease;">
           <div>
@@ -91,7 +91,7 @@
             <a href="/explore/<%= track.id %>" class="btn btn-primary" style="width: 100%; justify-content: center;">
               <span>View Full Roadmap & Milestones →</span>
             </a>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="grid-2-compact">
               <a href="/transcription?category=<%= track.id %>&type=explore" class="btn btn-secondary btn-sm" style="justify-content: center; font-size: 0.78rem;">
                 <span>🎙️ Transcribe Lecture</span>
               </a>

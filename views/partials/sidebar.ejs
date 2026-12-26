@@ -1,9 +1,12 @@
-<aside class="sidebar">
+<aside id="appSidebar" class="sidebar" aria-label="Main navigation">
   <div class="sidebar-header">
     <a href="/" class="brand">
       <div class="brand-icon">🎓</div>
       <span>CSE Study Hub</span>
     </a>
+    <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+      ✕
+    </button>
   </div>
 
   <nav class="sidebar-nav">
@@ -27,6 +30,10 @@
     <a href="/transcription" class="nav-item <%= (activeNav === 'transcription' || activeNav === 'add-lecture') ? 'active' : '' %>">
       <span class="nav-icon">🎙️</span>
       <span>Lecture Transcription</span>
+    </a>
+    <a href="/saved-lectures" class="nav-item <%= activeNav === 'saved-lectures' ? 'active' : '' %>">
+      <span class="nav-icon">🔖</span>
+      <span>Saved Lectures</span>
     </a>
     <a href="/notices" class="nav-item <%= activeNav === 'notices' ? 'active' : '' %>">
       <span class="nav-icon">🏛️</span>

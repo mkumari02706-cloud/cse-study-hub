@@ -39,7 +39,7 @@
       </div>
     <% } %>
 
-    <div style="display: grid; grid-template-columns: 2fr 1.05fr; gap: 24px;">
+    <div class="layout-main-aside-wide">
 
       <!-- Left Column: Workspace Steps (Category, Media Input, Transcript & 15-Section Academic Pack) -->
       <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -47,11 +47,11 @@
         <!-- Step 1: Learning Category & Roadmap Topic Selection -->
         <div class="card">
           <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-            <span style="background: var(--accent-light); color: var(--accent-primary); width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">1</span>
+            <span class="step-badge" style="background: var(--accent-light); color: var(--accent-primary);">1</span>
             <span>Select Learning Category & Roadmap Topic</span>
           </h2>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+          <div class="grid-2" style="gap: 14px; margin-bottom: 14px;">
             <div class="form-group">
               <label class="form-label" for="categoryTypeSelect">Category Type</label>
               <select id="categoryTypeSelect" class="form-control" onchange="handleCategoryTypeChange()">
@@ -68,7 +68,7 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="grid-2" style="gap: 14px;">
             <div class="form-group">
               <label class="form-label" for="topicSelect">Roadmap Topic / Milestone *</label>
               <select id="topicSelect" class="form-control" onchange="handleTopicSelectChange()">
@@ -86,7 +86,7 @@
         <!-- Step 2: Transcription Input Source (YouTube, Audio, Video, Recording) -->
         <div class="card">
           <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-            <span style="background: var(--accent-light); color: var(--accent-primary); width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">2</span>
+            <span class="step-badge" style="background: var(--accent-light); color: var(--accent-primary);">2</span>
             <span>Provide Lecture Media or Link</span>
           </h2>
 
@@ -100,7 +100,7 @@
 
           <!-- YouTube Tab -->
           <div id="sourceYoutubeTab">
-            <div style="display: grid; grid-template-columns: 3fr 1fr auto; gap: 10px; align-items: end;">
+            <div class="youtube-input-row">
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="youtubeUrlInput">Paste YouTube Lecture URL or Video ID *</label>
                 <input type="text" id="youtubeUrlInput" class="form-control" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/...">
@@ -190,7 +190,7 @@
         <div id="transcriptViewCard" class="card hidden">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px;">
-              <span style="background: var(--accent-light); color: var(--accent-primary); width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;">3</span>
+              <span class="step-badge" style="background: var(--accent-light); color: var(--accent-primary);">3</span>
               <span>Timestamp-Wise Lecture Transcript</span>
             </h2>
             <span id="transcriptWordCount" style="font-size: 0.8rem; color: var(--text-muted);"></span>
@@ -238,9 +238,9 @@
           </div>
 
           <!-- Section Jump Dropdown (Mobile / Quick Navigation) -->
-          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: var(--bg-primary); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; background: var(--bg-primary); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap;">⚡ Jump to Section:</span>
-            <select id="sectionJumpSelect" class="form-control" style="font-size: 0.85rem; padding: 4px 8px; height: auto;" onchange="switchPackTab(this.value)">
+            <select id="sectionJumpSelect" class="form-control" style="font-size: 0.85rem; padding: 6px 8px; height: auto; flex: 1; min-width: min(100%, 180px);" onchange="switchPackTab(this.value)">
               <option value="summary">1. Lecture Summary</option>
               <option value="topicNotes">2. Topic-wise Notes</option>
               <option value="subtopics">3. Subtopic-wise Notes</option>

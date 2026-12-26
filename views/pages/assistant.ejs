@@ -15,9 +15,9 @@
       </div>
 
       <!-- Global Language Switcher -->
-      <div style="display: flex; align-items: center; gap: 8px; background: var(--bg-surface); padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--bg-surface); padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); max-width: 100%;">
         <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);">Language:</span>
-        <div class="btn-group" id="globalLangGroup" style="display: flex; gap: 4px;">
+        <div class="btn-group" id="globalLangGroup" style="display: flex; flex-wrap: wrap; gap: 4px;">
           <button type="button" class="btn btn-sm lang-btn active" data-lang="hinglish" style="padding: 4px 10px; font-size: 0.78rem;">
             🇮🇳 Hinglish
           </button>
@@ -58,7 +58,7 @@
         </h2>
 
         <form id="doubtForm">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div class="responsive-form-grid" style="gap: 14px; margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Subject</label>
               <select id="doubtSubjectSelect" class="form-control">
@@ -120,7 +120,7 @@
         </h2>
 
         <form id="codeExplainerForm">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div class="responsive-form-grid" style="gap: 14px; margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Programming Language</label>
               <select id="codeLanguageSelect" class="form-control">

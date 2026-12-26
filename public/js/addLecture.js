@@ -939,10 +939,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const data = await res.json();
         if (data.success) {
-          alert('✅ Lecture and all study materials successfully saved to your subject folder!');
-          window.location.href = `/library/${data.lecture.id}`;
+          const targetId = (data.savedLecture && data.savedLecture.id) || null;
+          if (typeof window.showToast === 'function') {
+            window.showToast(
+              data.isDuplicateUpdated
+                ? 'Existing saved lecture updated with latest content!'
+                : 'Lecture saved to Saved Lectures & subject folder!',
+              'success'
+            );
+          } else {
+            alert('✅ Lecture and all study materials successfully saved!');
+          }
+          setTimeout(() => {
+            window.location.href = targetId ? `/saved-lectures/${targetId}` : `/library/${data.lecture.id}`;
+          }, 400);
         } else {
-          alert(`Save Error: ${data.error}`);
+          if (typeof window.showToast === 'function') window.showToast(`Save Error: ${data.error}`, 'error');
+          else alert(`Save Error: ${data.error}`);
           saveLectureBtn.disabled = false;
           saveLectureBtn.innerHTML = '💾 Save to Study Hub';
         }

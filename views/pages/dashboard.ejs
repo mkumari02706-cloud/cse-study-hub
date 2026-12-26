@@ -32,18 +32,18 @@
       const goals = (typeof planner !== 'undefined' && planner.dailyGoals) ? planner.dailyGoals : [];
       const completedGoals = goals.filter(g => g.completed).length;
     %>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <div class="responsive-card-grid" style="gap: 18px; margin-bottom: 24px;">
       <!-- Exam Countdown Card -->
       <div class="card" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%); border-left: 5px solid var(--accent-primary);">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <div style="display: flex; align-items: center; gap: 16px;">
-            <div style="background: var(--bg-surface); padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
+            <div style="background: var(--bg-surface); padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center; flex-shrink: 0;">
               <span style="font-size: 1.8rem; font-weight: 800; color: #dc2626; display: block; line-height: 1;">
                 <%= exam ? exam.daysLeft : 30 %>
               </span>
               <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Days Left</span>
             </div>
-            <div>
+            <div style="min-width: 145px;">
               <span class="core-badge" style="background: #ef444420; color: #dc2626; font-size: 0.72rem;">Exam Countdown</span>
               <h3 style="font-size: 1.05rem; font-weight: 700; margin: 2px 0 0;"><%= exam ? exam.examName : 'University Semester Exam' %></h3>
               <p style="font-size: 0.78rem; color: var(--text-muted); margin: 2px 0 0;">Target: <%= exam ? exam.targetScore : '85%+' %> • <%= exam ? exam.subjectName : 'All Subjects' %></p>
@@ -55,8 +55,8 @@
 
       <!-- Today's Goals Card -->
       <div class="card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border-left: 5px solid #10b981;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+          <div style="min-width: 0; flex: 1;">
             <span class="core-badge" style="background: #10b98120; color: #047857; font-size: 0.72rem;">Daily Study Goals</span>
             <h3 style="font-size: 1.05rem; font-weight: 700; margin: 2px 0 0;">
               <%= completedGoals %> of <%= goals.length %> Goals Completed
@@ -94,7 +94,7 @@
       </div>
 
       <% if (typeof recentNotices !== 'undefined' && recentNotices && recentNotices.length > 0) { %>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+        <div class="responsive-card-grid-sm">
           <% recentNotices.slice(0, 3).forEach(notice => { 
             const ext = notice.extractedData || {};
             const timetable = ext.timetable || [];
@@ -200,7 +200,7 @@
     <!-- Personalized AI Recommendations Row -->
     <% if (typeof recommendations !== 'undefined' && recommendations.length > 0) { %>
       <div style="margin-bottom: 28px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
           <h2 style="font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 6px; margin: 0;">
             <span>🤖</span>
             <span>Personalized Study Recommendations</span>
@@ -208,7 +208,7 @@
           <span style="font-size: 0.78rem; color: var(--text-muted);">Diagnostic insights based on your learning progress</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+        <div class="responsive-card-grid-sm">
           <% recommendations.forEach(rec => { %>
             <div class="card" style="padding: 16px; background: var(--bg-primary); border-left: 4px solid var(--accent-primary); display: flex; flex-direction: column; justify-content: space-between;">
               <div>
@@ -230,7 +230,7 @@
     <% } %>
 
     <!-- 2 Column Analytics: Important Exam Topics vs Pending Revisions -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    <div class="responsive-card-grid" style="gap: 24px; margin-bottom: 32px;">
       <!-- High Yield Exam Topics -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -247,8 +247,8 @@
         <% if (typeof topImportantTopics !== 'undefined' && topImportantTopics.length > 0) { %>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <% topImportantTopics.forEach(top => { %>
-              <div style="padding: 10px 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                <div style="overflow: hidden; padding-right: 8px;">
+              <div style="padding: 10px 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div style="overflow: hidden; min-width: 0; flex: 1;">
                   <strong style="font-size: 0.88rem; display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"><%= top.topic %></strong>
                   <span style="font-size: 0.75rem; color: var(--text-muted);"><%= top.subjectName %> • Unit <%= top.unitNumber %></span>
                 </div>
@@ -284,8 +284,8 @@
         <% if (typeof pendingRevisions !== 'undefined' && pendingRevisions.length > 0) { %>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <% pendingRevisions.forEach(rev => { %>
-              <div style="padding: 10px 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                <div style="overflow: hidden; padding-right: 8px;">
+              <div style="padding: 10px 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div style="overflow: hidden; min-width: 0; flex: 1;">
                   <strong style="font-size: 0.88rem; display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"><%= rev.topic %></strong>
                   <span style="font-size: 0.75rem; color: var(--text-muted);"><%= rev.subjectName %></span>
                 </div>
@@ -382,7 +382,7 @@
     </div>
 
     <% if (recentLectures && recentLectures.length > 0) { %>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      <div class="responsive-card-grid" style="gap: 16px;">
         <% recentLectures.forEach(lec => { %>
           <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>

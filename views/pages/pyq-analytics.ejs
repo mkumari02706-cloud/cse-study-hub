@@ -129,7 +129,7 @@
         Every syllabus topic ranked by real examination weightage, question count, and repetition history.
       </p>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      <div class="responsive-card-grid" style="gap: 16px;">
         <!-- HIGH IMPORTANCE -->
         <div class="card" style="background: var(--bg-primary); border-top: 4px solid #ef4444;">
           <h3 style="font-size: 1.05rem; font-weight: 700; color: #dc2626; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
@@ -261,7 +261,7 @@
             </div>
 
             <div class="unit-card-body">
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;">
+              <div class="responsive-card-grid-sm" style="gap: 10px;">
                 <% u.topics.forEach(t => { %>
                   <div style="padding: 10px 12px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                     <div style="overflow: hidden; padding-right: 8px;">

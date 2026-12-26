@@ -1230,34 +1230,36 @@
           <div class="progress-bar-fill" style="width: ${progressPercent}%; height: 100%; background: #8b5cf6; transition: width 0.3s ease;"></div>
         </div>
 
-        <div id="interactiveFlashcard" onclick="flipActiveCard()" style="min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 32px 24px; cursor: pointer; user-select: none; border-radius: var(--radius-md); border: 2px solid ${isCompleted ? '#10b981' : 'var(--border-color)'}; background: var(--bg-surface); position: relative; box-shadow: var(--shadow-sm); transition: transform 0.2s ease;">
-          <div style="position: absolute; top: 12px; left: 16px; font-size: 0.72rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase;">
-            ${isCardFlipped ? 'ANSWER / BACK' : 'QUESTION / FRONT'}
+        <div id="interactiveFlashcard" onclick="flipActiveCard()" class="flashcard-interactive-box" style="border: 2px solid ${isCompleted ? '#10b981' : 'var(--border-color)'};">
+          <div class="flashcard-meta-row">
+            <span style="font-size: 0.72rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase;">
+              ${isCardFlipped ? 'ANSWER / BACK' : 'QUESTION / FRONT'}
+            </span>
+            ${isCompleted ? `
+              <span style="font-size: 0.72rem; font-weight: 700; color: #10b981; background: #10b98120; padding: 2px 8px; border-radius: 12px;">
+                ✅ Completed
+              </span>
+            ` : ''}
           </div>
 
-          ${isCompleted ? `
-            <div style="position: absolute; top: 12px; right: 16px; font-size: 0.72rem; font-weight: 700; color: #10b981; background: #10b98120; padding: 2px 8px; border-radius: 12px;">
-              ✅ Completed
-            </div>
-          ` : ''}
-
-          <div style="font-size: 1.15rem; font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: pre-line;">
+          <div class="flashcard-body-text">
             ${formatMath(isCardFlipped ? card.back : card.front)}
           </div>
 
-          ${(!isCardFlipped && card.hint) ? `
-            <div style="margin-top: 12px; font-size: 0.78rem; color: var(--text-muted);">
-              💡 Clue: ${formatMath(card.hint)}
+          <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; align-items: center;">
+            ${(!isCardFlipped && card.hint) ? `
+              <div style="font-size: 0.78rem; color: var(--text-muted);">
+                💡 Clue: ${formatMath(card.hint)}
+              </div>
+            ` : ''}
+            <div style="font-size: 0.75rem; color: var(--text-muted);">
+              🔄 Click card or button below to flip
             </div>
-          ` : ''}
-
-          <div style="position: absolute; bottom: 10px; font-size: 0.75rem; color: var(--text-muted);">
-            🔄 Click card or button below to flip
           </div>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; gap: 8px;">
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="prevFlashcard()" ${currentCardIndex === 0 ? 'disabled' : ''}>
               ← Previous
             </button>
@@ -1269,7 +1271,7 @@
             </button>
           </div>
 
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="shuffleActiveFlashcards()" title="Shuffle flashcards">
               🔀 Shuffle
             </button>
@@ -1352,7 +1354,7 @@
           <strong style="font-size: 0.95rem;">🎯 Practice Quiz Mode</strong>
           <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 8px;">Select an option and submit for verification</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
           <span style="font-weight: 700; font-size: 0.9rem; color: var(--accent-primary);">
             Score: ${score} / ${answeredCount} answered (${currentMcqs.length} total)
           </span>
@@ -1385,17 +1387,17 @@
 
           return `
             <div style="padding: 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
-                <strong style="font-size: 0.94rem;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 10px; gap: 8px;">
+                <strong style="font-size: 0.94rem; min-width: 0; flex: 1 1 200px;">
                   Q${qIdx + 1}: ${formatMath(mcq.question)}
                 </strong>
-                <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                   <span class="unit-number-badge" style="font-size: 0.7rem;">${mcq.relatedTopic || mcq.topic || 'Concept'}</span>
                   <span class="nav-badge" style="font-size: 0.7rem; ${diffBadge === 'Easy' ? 'background: #10b98120; color: #10b981;' : (diffBadge === 'Hard' ? 'background: #ef444420; color: #ef4444;' : 'background: #f59e0b20; color: #f59e0b;')}">${diffBadge}</span>
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div class="mcq-options-grid">
                 ${(mcq.options || []).map((opt, oIdx) => {
                   let optStyle = 'background: var(--bg-surface); border: 1px solid var(--border-color); cursor: pointer;';
                   let icon = '';

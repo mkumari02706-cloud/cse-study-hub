@@ -65,7 +65,7 @@
           <span style="font-size: 0.8rem; color: var(--text-muted);">Identified from your recent quiz attempts with accuracy &lt; 70%</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+        <div class="responsive-card-grid-sm" style="gap: 12px;">
           <% stats.weakTopics.forEach(item => { %>
             <div style="padding: 12px 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between;">
               <div>
@@ -97,7 +97,7 @@
         🚀 Select a Subject to Practice
       </h2>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
+      <div class="responsive-card-grid" style="gap: 18px;">
         <% subjects.forEach(sub => { %>
           <div class="card" style="padding: 18px; background: var(--bg-primary); border-top: 4px solid <%= sub.color %>; display: flex; flex-direction: column; justify-content: space-between;">
             <div>

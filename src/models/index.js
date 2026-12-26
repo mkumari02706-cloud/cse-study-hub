@@ -6,6 +6,7 @@ const LectureTranscript = require('./LectureTranscript');
 const LectureNotes = require('./LectureNotes');
 const LearningProgress = require('./LearningProgress');
 const TranscriptCache = require('./TranscriptCache');
+const SavedLecture = require('./SavedLecture');
 
 module.exports = {
   UniversityNotice,
@@ -15,5 +16,6 @@ module.exports = {
   LectureTranscript,
   LectureNotes,
   LearningProgress,
-  TranscriptCache
+  TranscriptCache,
+  SavedLecture
 };

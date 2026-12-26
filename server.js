@@ -15,6 +15,7 @@ const practiceRoutes = require('./src/routes/practiceRoutes');
 const plannerRoutes = require('./src/routes/plannerRoutes');
 const noticeRoutes = require('./src/routes/noticeRoutes');
 const transcriptionRoutes = require('./src/routes/transcriptionRoutes');
+const savedLectureRoutes = require('./src/routes/savedLectureRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -56,6 +57,7 @@ app.use('/practice', practiceRoutes);
 app.use('/planner', plannerRoutes);
 app.use('/notices', noticeRoutes);
 app.use('/transcription', transcriptionRoutes);
+app.use('/saved-lectures', savedLectureRoutes);
 
 // 404 Handler
 app.use((req, res) => {

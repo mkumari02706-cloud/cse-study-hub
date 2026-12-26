@@ -54,7 +54,7 @@
       </h2>
 
       <form id="pyqUploadForm" enctype="multipart/form-data">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px;">
+        <div class="responsive-form-grid" style="margin-bottom: 16px;">
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label">Subject *</label>
             <select name="subjectId" class="form-control" required>
@@ -121,8 +121,8 @@
 
       <!-- Subject Filter & Analytics link -->
       <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <form action="/pyqs" method="GET" style="display: flex; gap: 10px;">
-          <select name="subject" class="form-control" onchange="this.form.submit()" style="width: 220px; padding: 6px 12px; font-size: 0.85rem;">
+        <form action="/pyqs" method="GET" style="display: flex; gap: 10px; max-width: 100%; flex: 1 1 200px;">
+          <select name="subject" class="form-control filter-select-responsive" onchange="this.form.submit()" style="padding: 6px 12px; font-size: 0.85rem;">
             <option value="">All Subjects</option>
             <% subjects.forEach(sub => { %>
               <option value="<%= sub.id %>" <%= selectedSubject === sub.id ? 'selected' : '' %>><%= sub.name %></option>
@@ -140,7 +140,7 @@
     </div>
 
     <% if (pyqs && pyqs.length > 0) { %>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      <div class="responsive-card-grid" style="gap: 16px;">
         <% pyqs.forEach(item => { %>
           <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>

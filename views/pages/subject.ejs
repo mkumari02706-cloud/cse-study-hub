@@ -63,7 +63,7 @@
     </div>
 
     <!-- Layout: 2 Columns (Left: Unit Checklist + AI Study, Right: Saved Lectures & Materials) -->
-    <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px;">
+    <div class="layout-main-aside">
       
       <!-- Left Column: Syllabus Units & Topic Checklist -->
       <div>
@@ -100,7 +100,7 @@
                       <span><%= topic %></span>
                     </label>
 
-                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <div class="topic-item-actions">
                       <% if (rankInfo && rankInfo.level === 'HIGH') { %>
                         <span class="core-badge" style="background: #ef444420; color: #dc2626; font-size: 0.7rem; border: 1px solid #ef444440;" title="<%= rankInfo.evidence %>">
                           🔥 High Yield (<%= rankInfo.appearances %>x)
@@ -266,8 +266,8 @@
       <div id="askTutorControls" style="display: none; margin-bottom: 16px;">
         <div class="form-group" style="margin-bottom: 8px;">
           <label class="form-label">Ask an academic question regarding this syllabus topic:</label>
-          <div style="display: flex; gap: 8px;">
-            <input type="text" id="tutorQuestionInput" class="form-control" placeholder="e.g. Can you explain the difference with step-by-step example and memory diagram?">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="tutorQuestionInput" class="form-control" style="flex: 1; min-width: 200px;" placeholder="e.g. Can you explain the difference with step-by-step example and memory diagram?">
             <button type="button" id="sendTutorQuestionBtn" class="btn btn-primary" style="white-space: nowrap;">
               Ask Tutor
             </button>
@@ -319,7 +319,7 @@
 
     <form id="editSubjectForm">
       <div class="custom-modal-body" style="padding: 20px;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+        <div class="grid-2" style="gap: 14px; margin-bottom: 14px;">
           <div class="form-group">
             <label class="form-label" for="editCodeInput">Subject Code *</label>
             <input type="text" id="editCodeInput" class="form-control" value="<%= subject.code %>" required>

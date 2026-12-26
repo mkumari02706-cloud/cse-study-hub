@@ -39,7 +39,7 @@
     <% if (plan) { %>
       <div class="card" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%); border-left: 5px solid var(--accent-primary);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-          <div style="display: flex; align-items: center; gap: 20px;">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0; flex: 1;">
             <div style="text-align: center; background: var(--bg-surface); padding: 14px 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
               <span style="font-size: 2.2rem; font-weight: 800; color: #dc2626; display: block; line-height: 1;">
                 <%= exam ? exam.daysLeft : 25 %>
@@ -119,11 +119,11 @@
           <% } else { %>
             <% views.dailyTasks.forEach(task => { %>
               <div class="task-card <%= task.isCompleted ? 'completed-task' : '' %>" id="task-card-<%= task._id %>" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); border-left: 5px solid <%= task.pyqImportance === 'High' ? '#ef4444' : 'var(--accent-primary)' %>;">
-                <div style="display: flex; align-items: center; gap: 14px; flex: 1;">
-                  <input type="checkbox" class="task-checkbox" data-id="<%= task._id %>" <%= task.isCompleted ? 'checked' : '' %> onchange="toggleTaskCompletion('<%= task._id %>')" style="width: 20px; height: 20px; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;">
+                  <input type="checkbox" class="task-checkbox" data-id="<%= task._id %>" <%= task.isCompleted ? 'checked' : '' %> onchange="toggleTaskCompletion('<%= task._id %>')" style="width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;">
                   
-                  <div>
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
+                  <div style="min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
                       <span class="unit-number-badge" style="font-size: 0.72rem;"><%= task.subjectName || task.subjectId %></span>
                       <span style="font-size: 0.75rem; color: var(--text-muted);">⏱️ <%= task.allocatedHours %>h Allocated</span>
                       <% if (task.pyqImportance === 'High') { %>
@@ -162,7 +162,7 @@
           <span>Weekly Preparation Timetable</span>
         </h2>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div class="responsive-card-grid-sm" style="gap: 16px;">
           <% (views.weeklySchedule || []).forEach(dayGroup => { %>
             <div style="background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); padding: 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color);">
@@ -210,7 +210,7 @@
               <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; color: var(--accent-primary);">
                 📅 <%= dateKey %> (<%= dateTasks.length %> Tasks)
               </div>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px;">
+              <div class="responsive-card-grid-xs" style="gap: 8px;">
                 <% dateTasks.forEach(t => { %>
                   <div style="padding: 6px 10px; background: var(--bg-surface); border-radius: 4px; font-size: 0.82rem;">
                     <strong><%= t.subjectName %></strong>: <%= t.topicTitle %>
@@ -257,7 +257,7 @@
             </div>
           <% } else { %>
             <% expViews.dailyTasks.forEach(t => { %>
-              <div class="task-card" id="task-card-<%= t._id %>" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div class="task-card" id="task-card-<%= t._id %>" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <input type="checkbox" <%= t.isCompleted ? 'checked' : '' %> onchange="toggleTaskCompletion('<%= t._id %>')">
                   <div>
@@ -281,7 +281,7 @@
     </div>
 
     <!-- Legacy Daily Goals & Weekly Class Timetable (Preserved for compatibility) -->
-    <div style="display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 24px;">
+    <div class="layout-split-balanced">
       
       <!-- Left Column: Daily Goals & Spaced Revision Planner -->
       <div style="display: flex; flex-direction: column; gap: 24px;">
@@ -307,9 +307,9 @@
           </div>
 
           <!-- Add New Goal Form -->
-          <form id="addGoalForm" style="display: flex; gap: 8px; margin-bottom: 16px;">
-            <input type="text" id="goalTextInput" class="form-control" placeholder="Add study goal for today..." required style="flex: 1; font-size: 0.88rem;">
-            <select id="goalSubjectSelect" class="form-control" style="width: 140px; font-size: 0.82rem;">
+          <form id="addGoalForm" class="inline-add-goal-form">
+            <input type="text" id="goalTextInput" class="form-control goal-input" placeholder="Add study goal for today..." required style="font-size: 0.88rem;">
+            <select id="goalSubjectSelect" class="form-control goal-select" style="font-size: 0.82rem;">
               <option value="general">General</option>
               <% subjects.forEach(sub => { %>
                 <option value="<%= sub.id %>"><%= sub.name %></option>
@@ -357,7 +357,7 @@
                   <span class="unit-number-badge" style="font-size: 0.7rem;"><%= item.subjectId %></span>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div class="grid-2-compact">
                   <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; padding: 6px 8px; background: var(--bg-surface); border-radius: 4px; border: 1px solid var(--border-color);">
                     <input type="checkbox" class="revision-cycle-box" data-id="<%= item.id %>" data-cycle="1" <%= item.cycle1Done ? 'checked' : '' %>>
                     <span><strong>Rev 1</strong> (<%= item.cycle1Date %>)</span>

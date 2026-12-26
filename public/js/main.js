@@ -126,14 +126,49 @@ document.addEventListener('DOMContentLoaded', () => {
     themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
   }
 
-  // 2. Mobile Sidebar Toggle
+  // 2. Mobile Sidebar Toggle (Hamburger + Close Button + Backdrop + Escape + Nav Click)
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
   const sidebar = document.querySelector('.sidebar');
+
+  function setMobileSidebarOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('mobile-open', open);
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle('active', open);
+    document.body.classList.toggle('mobile-nav-open', open);
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', String(open));
+  }
+
   if (mobileMenuBtn && sidebar) {
     mobileMenuBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('mobile-open');
+      const isOpen = sidebar.classList.contains('mobile-open');
+      setMobileSidebarOpen(!isOpen);
     });
   }
+  if (sidebarCloseBtn) {
+    sidebarCloseBtn.addEventListener('click', () => setMobileSidebarOpen(false));
+  }
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener('click', () => setMobileSidebarOpen(false));
+  }
+  if (sidebar) {
+    sidebar.querySelectorAll('a.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 900) setMobileSidebarOpen(false);
+      });
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar && sidebar.classList.contains('mobile-open')) {
+      setMobileSidebarOpen(false);
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900 && sidebar && sidebar.classList.contains('mobile-open')) {
+      setMobileSidebarOpen(false);
+    }
+  });
 
   // 3. Interactive Topic Checkbox Toggler
   document.querySelectorAll('.topic-checkbox').forEach(box => {
@@ -570,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     card.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-        <div style="display: grid; grid-template-columns: 140px 1fr 140px; gap: 12px; flex: 1;">
+        <div class="extracted-subject-fields">
           <div>
             <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">SUBJECT CODE</label>
             <input type="text" class="form-control" value="${escapeHtml(sub.code)}" style="font-weight: 700; text-transform: uppercase;" onchange="updateExtractedSubjectCode(${sIdx}, this.value)" oninput="updateExtractedSubjectCode(${sIdx}, this.value)">

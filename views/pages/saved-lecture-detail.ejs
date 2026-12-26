@@ -1,0 +1,344 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="main-wrapper">
+  <%- include('../partials/navbar') %>
+
+  <main class="content-container">
+    <%
+      const m = lecture.studyMaterials || {};
+      const hasTrans = Boolean(lecture.hasTranscript || (lecture.transcriptText && lecture.transcriptText.trim()));
+      const hasPack = Boolean(lecture.hasStudyPack || m.hinglish || m.examNotes || m.importantQuestions || m.quickRevision || m.codeExamples);
+    %>
+
+    <div class="page-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+          <a href="/saved-lectures" class="btn btn-secondary btn-sm">← Saved Lectures</a>
+          <span class="unit-number-badge"><%= lecture.subjectName || lecture.subjectId %></span>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">Unit <%= lecture.unitNumber || 1 %><%= lecture.unitTitle ? ': ' + lecture.unitTitle : '' %></span>
+        </div>
+        <h1 class="page-title"><%= lecture.title %></h1>
+        <p class="page-subtitle">
+          Topic: <strong><%= lecture.topicTitle || lecture.title %></strong> • Added <%= new Date(lecture.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %>
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="openDetailEditBtn">
+          <span>✏️</span>
+          <span>Edit Details</span>
+        </button>
+        <a href="/saved-lectures/<%= lecture.id %>/export/markdown" class="btn btn-secondary btn-sm">
+          <span>⬇️</span>
+          <span>Export MD</span>
+        </a>
+        <% if (lecture.libraryId) { %>
+          <a href="/library/<%= lecture.libraryId %>" class="btn btn-secondary btn-sm">
+            <span>📚</span>
+            <span>Open in Library</span>
+          </a>
+        <% } %>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="deleteDetailLectureBtn" data-id="<%= lecture.id %>" data-title="<%= lecture.title %>">
+          <span>🗑️</span>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Availability Status Strip -->
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+      <span class="status-pill <%= hasTrans ? 'available' : 'unavailable' %>">
+        <%= hasTrans ? '✓ Transcript Available' : '○ Transcript Not Saved' %>
+      </span>
+      <span class="status-pill <%= hasPack ? 'available' : 'unavailable' %>">
+        <%= hasPack ? '✨ Study Pack Generated' : '○ Study Pack Not Generated' %>
+      </span>
+      <% if (lecture.videoUrl) { %>
+        <a href="<%= lecture.videoUrl %>" target="_blank" rel="noopener noreferrer" class="status-pill available" style="text-decoration: none;">
+          ▶️ Watch on YouTube ↗
+        </a>
+      <% } %>
+    </div>
+
+    <!-- Primary Detail Tabs: Overview | Transcript | Study Pack -->
+    <div class="tabs-nav" id="savedDetailTabs">
+      <button type="button" class="tab-btn <%= activeTab === 'overview' ? 'active' : '' %>" data-tab="overviewPane">
+        <span>📖</span>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="tab-btn <%= activeTab === 'transcript' ? 'active' : '' %>" data-tab="transcriptPane">
+        <span>📝</span>
+        <span>Transcript</span>
+      </button>
+      <button type="button" class="tab-btn <%= activeTab === 'study-pack' ? 'active' : '' %>" data-tab="studyPackPane">
+        <span>✨</span>
+        <span>Generated Study Pack</span>
+      </button>
+    </div>
+
+    <!-- Tab 1: Overview -->
+    <div id="overviewPane" class="tab-pane <%= activeTab === 'overview' ? 'active' : '' %>">
+      <div class="responsive-card-grid" style="gap: 20px;">
+        <div class="card">
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 14px;">Lecture Information</h3>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+            <div><strong>Title:</strong> <%= lecture.title %></div>
+            <div><strong>Subject:</strong> <%= lecture.subjectName || lecture.subjectId %></div>
+            <div><strong>Unit:</strong> Unit <%= lecture.unitNumber || 1 %><%= lecture.unitTitle ? ' — ' + lecture.unitTitle : '' %></div>
+            <div><strong>Topic:</strong> <%= lecture.topicTitle || lecture.title %></div>
+            <div><strong>Date Added:</strong> <%= new Date(lecture.createdAt).toLocaleString() %></div>
+            <% if (lecture.videoUrl) { %>
+              <div style="overflow-wrap: anywhere;">
+                <strong>YouTube URL:</strong>
+                <a href="<%= lecture.videoUrl %>" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary);"><%= lecture.videoUrl %></a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <% if (lecture.videoId) { %>
+          <div class="card" style="padding: 16px;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;">Video Preview</h3>
+            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #000;">
+              <iframe
+                src="https://www.youtube.com/embed/<%= lecture.videoId %>"
+                title="<%= lecture.title %>"
+                style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 32px 20px;">
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">📑</div>
+            <h4 style="margin-bottom: 6px;">Quick Jump</h4>
+            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 14px;">Review the saved transcript or explore your generated study pack notes.</p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchSavedDetailTab('transcriptPane')">View Transcript</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchSavedDetailTab('studyPackPane')">View Study Pack</button>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Tab 2: Transcript Viewer -->
+    <div id="transcriptPane" class="tab-pane <%= activeTab === 'transcript' ? 'active' : '' %>">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0;">📝 Lecture Transcript</h3>
+          <% if (hasTrans) { %>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyTranscriptBtn">📋 Copy Transcript</button>
+          <% } %>
+        </div>
+
+        <% if (hasTrans) { %>
+          <div id="savedTranscriptBody" style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.65; background: var(--bg-primary); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color); max-height: 65vh; overflow-y: auto; overflow-wrap: anywhere;"><%= lecture.transcriptText %></div>
+        <% } else { %>
+          <div style="text-align: center; padding: 36px 20px; color: var(--text-secondary);">
+            <p style="margin-bottom: 14px;">No transcript was saved with this lecture yet.</p>
+            <a href="/add-lecture?subject=<%= lecture.subjectId %>" class="btn btn-primary btn-sm">Add Transcript via Add Lecture</a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Tab 3: Generated Study Pack -->
+    <div id="studyPackPane" class="tab-pane <%= activeTab === 'study-pack' ? 'active' : '' %>">
+      <% if (hasPack) { %>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <% if (m.hinglish && m.hinglish.trim()) { %>
+            <div class="card">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px;">🇮🇳 Hinglish Conceptual Explanation</h3>
+              <div class="markdown-body"><%- (typeof formatMath === 'function' ? formatMath(m.hinglish) : m.hinglish).replace(/\n/g, '<br>').replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') %></div>
+            </div>
+          <% } %>
+
+          <% if (m.examNotes && m.examNotes.trim()) { %>
+            <div class="card">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px;">📖 English University Exam Notes</h3>
+              <div class="markdown-body"><%- (typeof formatMath === 'function' ? formatMath(m.examNotes) : m.examNotes).replace(/\n/g, '<br>').replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') %></div>
+            </div>
+          <% } %>
+
+          <% if (m.importantQuestions && m.importantQuestions.trim()) { %>
+            <div class="card">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px;">❓ Important Exam Questions</h3>
+              <div class="markdown-body"><%- (typeof formatMath === 'function' ? formatMath(m.importantQuestions) : m.importantQuestions).replace(/\n/g, '<br>').replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') %></div>
+            </div>
+          <% } %>
+
+          <% if (m.quickRevision && m.quickRevision.trim()) { %>
+            <div class="card">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px;">⚡ Quick Revision & Key Points</h3>
+              <div class="markdown-body"><%- (typeof formatMath === 'function' ? formatMath(m.quickRevision) : m.quickRevision).replace(/\n/g, '<br>').replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') %></div>
+            </div>
+          <% } %>
+
+          <% if (m.codeExamples && m.codeExamples.trim()) { %>
+            <div class="card">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px;">💻 Code Examples & Dry Run</h3>
+              <div class="markdown-body"><%- (typeof formatMath === 'function' ? formatMath(m.codeExamples) : m.codeExamples).replace(/\n/g, '<br>').replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>') %></div>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="card" style="text-align: center; padding: 36px 20px; color: var(--text-secondary);">
+          <p style="margin-bottom: 14px;">No AI study pack has been generated for this lecture yet.</p>
+          <a href="/add-lecture?subject=<%= lecture.subjectId %>" class="btn btn-primary btn-sm">Generate Study Pack</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Lecture Details Modal -->
+<div id="editDetailLectureModal" class="custom-modal-backdrop" style="display: none;">
+  <div class="custom-modal-container" style="max-width: 560px; width: 100%;">
+    <div class="custom-modal-header">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0;">✏️ Edit Lecture Details</h3>
+      <button type="button" class="custom-modal-close" id="closeDetailEditBtn" aria-label="Close modal">✕</button>
+    </div>
+
+    <form id="editDetailLectureForm">
+      <div class="custom-modal-body" style="padding: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="detailEditTitle">Lecture Title *</label>
+          <input type="text" id="detailEditTitle" class="form-control" value="<%= lecture.title %>" required>
+        </div>
+
+        <div class="grid-2" style="gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="detailEditSubject">Subject *</label>
+            <select id="detailEditSubject" class="form-control" required>
+              <% subjects.forEach(sub => { %>
+                <option value="<%= sub.id %>" <%= lecture.subjectId === sub.id ? 'selected' : '' %>><%= sub.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="detailEditUnit">Unit Number</label>
+            <input type="number" id="detailEditUnit" class="form-control" min="1" max="20" value="<%= lecture.unitNumber || 1 %>">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="detailEditTopic">Topic Name</label>
+          <input type="text" id="detailEditTopic" class="form-control" value="<%= lecture.topicTitle || lecture.title %>">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="detailEditUrl">YouTube Video URL</label>
+          <input type="url" id="detailEditUrl" class="form-control" value="<%= lecture.videoUrl || '' %>" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+      </div>
+
+      <div class="custom-modal-footer" style="padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="cancelDetailEditBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveDetailEditBtn">💾 Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function switchSavedDetailTab(paneId) {
+    document.querySelectorAll('#savedDetailTabs .tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === paneId);
+    });
+    ['overviewPane', 'transcriptPane', 'studyPackPane'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', id === paneId);
+    });
+  }
+
+  document.querySelectorAll('#savedDetailTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchSavedDetailTab(btn.dataset.tab));
+  });
+
+  const copyBtn = document.getElementById('copyTranscriptBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const text = document.getElementById('savedTranscriptBody')?.textContent || '';
+      navigator.clipboard.writeText(text).then(() => {
+        window.showToast('Transcript copied to clipboard.', 'success');
+      }).catch(() => {
+        window.showToast('Could not copy transcript.', 'error');
+      });
+    });
+  }
+
+  const editModal = document.getElementById('editDetailLectureModal');
+  const openEditBtn = document.getElementById('openDetailEditBtn');
+  const closeEditBtn = document.getElementById('closeDetailEditBtn');
+  const cancelEditBtn = document.getElementById('cancelDetailEditBtn');
+  const editForm = document.getElementById('editDetailLectureForm');
+
+  openEditBtn?.addEventListener('click', () => { editModal.style.display = 'flex'; });
+  closeEditBtn?.addEventListener('click', () => { editModal.style.display = 'none'; });
+  cancelEditBtn?.addEventListener('click', () => { editModal.style.display = 'none'; });
+  editModal?.addEventListener('click', (e) => { if (e.target === editModal) editModal.style.display = 'none'; });
+
+  editForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveBtn = document.getElementById('saveDetailEditBtn');
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '⏳ Saving...';
+    try {
+      const res = await fetch('/saved-lectures/api/<%= encodeURIComponent(lecture.id) %>', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.getElementById('detailEditTitle').value.trim(),
+          subjectId: document.getElementById('detailEditSubject').value,
+          unitNumber: parseInt(document.getElementById('detailEditUnit').value, 10) || 1,
+          topicTitle: document.getElementById('detailEditTopic').value.trim(),
+          videoUrl: document.getElementById('detailEditUrl').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.showToast('Lecture updated successfully.', 'success');
+        setTimeout(() => window.location.reload(), 350);
+      } else {
+        window.showToast(data.error || 'Update failed.', 'error');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '💾 Save Changes';
+      }
+    } catch (err) {
+      window.showToast('Error: ' + err.message, 'error');
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '💾 Save Changes';
+    }
+  });
+
+  document.getElementById('deleteDetailLectureBtn')?.addEventListener('click', async (e) => {
+    const id = e.currentTarget.dataset.id;
+    const title = e.currentTarget.dataset.title || 'this lecture';
+    const confirmed = await window.showConfirmDialog({
+      title: 'Delete Saved Lecture',
+      message: `Are you sure you want to permanently delete "${title}"?`,
+      confirmText: 'Confirm Delete',
+      icon: '🗑️',
+      isDanger: true
+    });
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(`/saved-lectures/api/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        window.showToast('Lecture deleted successfully.', 'success');
+        setTimeout(() => { window.location.href = '/saved-lectures'; }, 400);
+      } else {
+        window.showToast(data.error || 'Delete failed.', 'error');
+      }
+    } catch (err) {
+      window.showToast('Error: ' + err.message, 'error');
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,24 +1,24 @@
 <header class="topbar">
-  <div style="display: flex; align-items: center; gap: 16px;">
-    <button id="mobileMenuBtn" class="btn btn-secondary btn-sm" style="display: none; @media(max-width:900px){display:inline-flex;}">
+  <div class="topbar-left">
+    <button type="button" id="mobileMenuBtn" class="btn btn-secondary btn-sm mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
       ☰
     </button>
     <form action="/search" method="GET" class="topbar-search">
-      <span class="topbar-search-icon">🔍</span>
-      <input type="text" name="q" placeholder="Search lectures, topics, units..." value="<%= typeof query !== 'undefined' ? query : '' %>" required>
+      <span class="topbar-search-icon" aria-hidden="true">🔍</span>
+      <input type="text" name="q" placeholder="Search lectures, topics..." value="<%= typeof query !== 'undefined' ? query : '' %>" required>
     </form>
   </div>
 
   <div class="topbar-actions">
-    <a href="/syllabus/upload" class="btn btn-secondary btn-sm" title="Upload University Syllabus PDF">
+    <a href="/syllabus/upload" class="btn btn-secondary btn-sm btn-upload-syllabus" title="Upload University Syllabus PDF">
       <span>📄</span>
-      <span>Upload Syllabus</span>
+      <span class="topbar-btn-label">Upload Syllabus</span>
     </a>
-    <a href="/add-lecture" class="btn btn-primary btn-sm">
+    <a href="/add-lecture" class="btn btn-primary btn-sm" title="Add Lecture">
       <span>➕</span>
-      <span>Add Lecture</span>
+      <span class="topbar-btn-label">Add Lecture</span>
     </a>
-    <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light / Dark Theme">
+    <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
       <span id="themeIcon">🌙</span>
     </button>
   </div>

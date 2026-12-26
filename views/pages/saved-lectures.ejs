@@ -1,0 +1,375 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="main-wrapper">
+  <%- include('../partials/navbar') %>
+
+  <main class="content-container">
+    <div class="page-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+          <span style="font-size: 1.5rem;">🔖</span>
+          <h1 class="page-title" style="margin: 0;">Saved Lectures</h1>
+        </div>
+        <p class="page-subtitle">Browse, search, edit, and manage all your persistently saved lectures, transcripts, and generated AI study packs.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/add-lecture" class="btn btn-primary">
+          <span>➕</span>
+          <span>Add Lecture</span>
+        </a>
+        <a href="/library" class="btn btn-secondary">
+          <span>📚</span>
+          <span>Notes Library</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="metrics-row" style="margin-bottom: 24px;">
+      <div class="metric-card">
+        <div class="metric-icon purple">🔖</div>
+        <div class="metric-data">
+          <h4><%= stats.total %></h4>
+          <p>Total Saved Lectures</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon blue">📝</div>
+        <div class="metric-data">
+          <h4><%= stats.withTranscript %></h4>
+          <p>With Transcripts</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon emerald">✨</div>
+        <div class="metric-data">
+          <h4><%= stats.withStudyPack %></h4>
+          <p>With Study Packs</p>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon amber">📚</div>
+        <div class="metric-data">
+          <h4><%= stats.subjectCount %></h4>
+          <p>Subjects Covered</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search, Subject Filter & Sort Controls -->
+    <div class="card" style="margin-bottom: 24px; padding: 18px 20px;">
+      <form action="/saved-lectures" method="GET" class="saved-lectures-filter-form">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="savedSearchInput" style="font-size: 0.8rem;">Search by Lecture Title</label>
+          <input type="text" id="savedSearchInput" name="q" class="form-control" placeholder="Search lecture title, topic, or subject..." value="<%= searchQuery %>">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="savedSubjectFilter" style="font-size: 0.8rem;">Filter by Subject</label>
+          <select id="savedSubjectFilter" name="subject" class="form-control" onchange="this.form.submit()">
+            <option value="">All Subjects</option>
+            <% subjects.forEach(sub => { %>
+              <option value="<%= sub.id %>" <%= selectedSubject === sub.id ? 'selected' : '' %>><%= sub.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="savedSortSelect" style="font-size: 0.8rem;">Sort Order</label>
+          <select id="savedSortSelect" name="sort" class="form-control" onchange="this.form.submit()">
+            <option value="newest" <%= sortOrder === 'newest' ? 'selected' : '' %>>Newest First</option>
+            <option value="oldest" <%= sortOrder === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary">Apply</button>
+          <% if (searchQuery || selectedSubject || sortOrder === 'oldest') { %>
+            <a href="/saved-lectures" class="btn btn-secondary">Clear</a>
+          <% } %>
+        </div>
+      </form>
+    </div>
+
+    <!-- Saved Lectures Grid -->
+    <% if (lectures && lectures.length > 0) { %>
+      <div class="responsive-card-grid" id="savedLecturesGrid">
+        <% lectures.forEach(lec => { 
+          const hasTrans = Boolean(lec.hasTranscript || (lec.transcriptText && lec.transcriptText.trim()));
+          const hasPack = Boolean(lec.hasStudyPack);
+        %>
+          <article class="card saved-lecture-card" id="saved-lecture-card-<%= lec.id %>" data-id="<%= lec.id %>">
+            <div class="saved-lecture-card-top">
+              <div class="saved-lecture-meta-row">
+                <span class="unit-number-badge"><%= lec.subjectName || lec.subjectId %></span>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">
+                  📅 <%= new Date(lec.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                </span>
+              </div>
+
+              <h3 class="saved-lecture-title">
+                <a href="/saved-lectures/<%= lec.id %>"><%= lec.title %></a>
+              </h3>
+
+              <% if (lec.topicTitle && lec.topicTitle !== lec.title) { %>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0;">
+                  Topic: <strong><%= lec.topicTitle %></strong> (Unit <%= lec.unitNumber || 1 %>)
+                </p>
+              <% } else { %>
+                <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0;">
+                  Unit <%= lec.unitNumber || 1 %><%= lec.unitTitle ? ': ' + lec.unitTitle : '' %>
+                </p>
+              <% } %>
+
+              <% if (lec.videoUrl) { %>
+                <a href="<%= lec.videoUrl %>" target="_blank" rel="noopener noreferrer" class="saved-lecture-url" title="<%= lec.videoUrl %>">
+                  <span>▶️</span>
+                  <span><%= lec.videoUrl.length > 52 ? lec.videoUrl.slice(0, 52) + '...' : lec.videoUrl %></span>
+                </a>
+              <% } %>
+
+              <div class="saved-lecture-badges">
+                <span class="status-pill <%= hasTrans ? 'available' : 'unavailable' %>">
+                  <%= hasTrans ? '✓ Transcript Ready' : '○ No Transcript' %>
+                </span>
+                <span class="status-pill <%= hasPack ? 'available' : 'unavailable' %>">
+                  <%= hasPack ? '✨ Study Pack Ready' : '○ No Study Pack' %>
+                </span>
+              </div>
+            </div>
+
+            <div class="saved-lecture-actions">
+              <a href="/saved-lectures/<%= lec.id %>" class="btn btn-primary btn-sm">
+                <span>📖</span>
+                <span>Open Lecture</span>
+              </a>
+              <a href="/saved-lectures/<%= lec.id %>?tab=transcript" class="btn btn-secondary btn-sm">
+                <span>📝</span>
+                <span>Transcript</span>
+              </a>
+              <a href="/saved-lectures/<%= lec.id %>?tab=study-pack" class="btn btn-secondary btn-sm">
+                <span>✨</span>
+                <span>Study Pack</span>
+              </a>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm edit-saved-lecture-btn"
+                data-id="<%= lec.id %>"
+                data-title="<%= lec.title %>"
+                data-subject="<%= lec.subjectId %>"
+                data-unit="<%= lec.unitNumber || 1 %>"
+                data-topic="<%= lec.topicTitle || lec.title %>"
+                data-url="<%= lec.videoUrl || '' %>"
+              >
+                <span>✏️</span>
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger-outline btn-sm delete-saved-lecture-btn"
+                data-id="<%= lec.id %>"
+                data-title="<%= lec.title %>"
+              >
+                <span>🗑️</span>
+                <span>Delete</span>
+              </button>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="card" style="text-align: center; padding: 52px 20px;">
+        <div style="font-size: 3rem; margin-bottom: 12px;">🔖</div>
+        <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">No Saved Lectures Found</h3>
+        <p style="color: var(--text-secondary); max-width: 480px; margin: 0 auto 20px;">
+          <% if (searchQuery || selectedSubject) { %>
+            No saved lectures match your current search or subject filter. Try clearing the filters.
+          <% } else { %>
+            Every lecture you save from the Add Lecture section is automatically stored here persistently—even after restarting the server.
+          <% } %>
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <% if (searchQuery || selectedSubject) { %>
+            <a href="/saved-lectures" class="btn btn-secondary">Clear Filters</a>
+          <% } %>
+          <a href="/add-lecture" class="btn btn-primary">
+            <span>➕</span>
+            <span>Add Your First Lecture</span>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </main>
+</div>
+
+<!-- Edit Lecture Details Modal -->
+<div id="editSavedLectureModal" class="custom-modal-backdrop" style="display: none;">
+  <div class="custom-modal-container" style="max-width: 560px; width: 100%;">
+    <div class="custom-modal-header">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0;">✏️ Edit Lecture Details</h3>
+      <button type="button" class="custom-modal-close" id="closeEditLectureModalBtn" aria-label="Close modal">✕</button>
+    </div>
+
+    <form id="editSavedLectureForm">
+      <input type="hidden" id="editLecId">
+      <div class="custom-modal-body" style="padding: 20px;">
+        <div class="form-group">
+          <label class="form-label" for="editLecTitle">Lecture Title *</label>
+          <input type="text" id="editLecTitle" class="form-control" required>
+        </div>
+
+        <div class="grid-2" style="gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="editLecSubject">Subject *</label>
+            <select id="editLecSubject" class="form-control" required>
+              <% subjects.forEach(sub => { %>
+                <option value="<%= sub.id %>"><%= sub.name %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editLecUnit">Unit Number</label>
+            <input type="number" id="editLecUnit" class="form-control" min="1" max="20" value="1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editLecTopic">Topic Name</label>
+          <input type="text" id="editLecTopic" class="form-control">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="editLecUrl">YouTube Video URL (Optional)</label>
+          <input type="url" id="editLecUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+      </div>
+
+      <div class="custom-modal-footer" style="padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="cancelEditLectureBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEditLectureBtn">💾 Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById('editSavedLectureModal');
+    const form = document.getElementById('editSavedLectureForm');
+    const closeBtn = document.getElementById('closeEditLectureModalBtn');
+    const cancelBtn = document.getElementById('cancelEditLectureBtn');
+    const saveBtn = document.getElementById('saveEditLectureBtn');
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    document.querySelectorAll('.edit-saved-lecture-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('editLecId').value = btn.dataset.id || '';
+        document.getElementById('editLecTitle').value = btn.dataset.title || '';
+        document.getElementById('editLecSubject').value = btn.dataset.subject || '';
+        document.getElementById('editLecUnit').value = btn.dataset.unit || '1';
+        document.getElementById('editLecTopic').value = btn.dataset.topic || '';
+        document.getElementById('editLecUrl').value = btn.dataset.url || '';
+        modal.style.display = 'flex';
+      });
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editLecId').value;
+      const payload = {
+        title: document.getElementById('editLecTitle').value.trim(),
+        subjectId: document.getElementById('editLecSubject').value,
+        unitNumber: parseInt(document.getElementById('editLecUnit').value, 10) || 1,
+        topicTitle: document.getElementById('editLecTopic').value.trim(),
+        videoUrl: document.getElementById('editLecUrl').value.trim()
+      };
+
+      saveBtn.disabled = true;
+      const orig = saveBtn.innerHTML;
+      saveBtn.innerHTML = '⏳ Saving...';
+
+      try {
+        const res = await fetch(`/saved-lectures/api/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.showToast('Lecture details updated.', 'success');
+          closeModal();
+          setTimeout(() => window.location.reload(), 350);
+        } else {
+          window.showToast(data.error || 'Could not update lecture.', 'error');
+        }
+      } catch (err) {
+        window.showToast('Network error: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = orig;
+      }
+    });
+
+    document.querySelectorAll('.delete-saved-lecture-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const title = btn.dataset.title || 'this lecture';
+        const confirmed = await window.showConfirmDialog({
+          title: 'Delete Saved Lecture',
+          message: `Are you sure you want to delete "${title}"? This will remove the saved lecture record and linked study files.`,
+          confirmText: 'Confirm Delete',
+          icon: '🗑️',
+          isDanger: true
+        });
+        if (!confirmed) return;
+
+        btn.disabled = true;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ Deleting...';
+
+        try {
+          const res = await fetch(`/saved-lectures/api/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+          });
+          const data = await res.json();
+          if (data.success) {
+            window.showToast('Saved lecture deleted.', 'success');
+            const card = document.getElementById(`saved-lecture-card-${id}`);
+            if (card) {
+              card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+              card.style.opacity = '0';
+              card.style.transform = 'scale(0.96)';
+              setTimeout(() => window.location.reload(), 300);
+            } else {
+              window.location.reload();
+            }
+          } else {
+            window.showToast(data.error || 'Delete failed.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+        } catch (err) {
+          window.showToast('Error: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      });
+    });
+  })();
+</script>
+
+<%- include('../partials/footer') %>
